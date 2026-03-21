@@ -15,9 +15,7 @@ export const getAnalytics = async () => {
 };
 
 export const createReport = async (formData) => {
-  const { data } = await api.post('/potholes', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  const { data } = await api.post('/potholes', formData);
   return data.data;
 };
 
