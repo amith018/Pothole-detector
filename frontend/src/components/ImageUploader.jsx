@@ -17,6 +17,13 @@ export default function ImageUploader({ onImageChange }) {
         return () => stopCamera();
     }, []);
 
+    // Bind stream to video element when entering camera mode
+    useEffect(() => {
+        if (mode === 'camera' && videoRef.current && streamRef.current) {
+            videoRef.current.srcObject = streamRef.current;
+        }
+    }, [mode]);
+
     const processFile = useCallback((file) => {
         if (!file || !file.type.startsWith('image/')) return;
         const url = URL.createObjectURL(file);
@@ -47,10 +54,6 @@ export default function ImageUploader({ onImageChange }) {
             });
             streamRef.current = stream;
             setMode('camera');
-            // Allow React to render video element first
-            setTimeout(() => {
-                if (videoRef.current) videoRef.current.srcObject = stream;
-            }, 0);
         } catch (err) {
             console.error('Camera error:', err);
             setCameraError('Camera access denied or unavailable.');
@@ -103,6 +106,7 @@ export default function ImageUploader({ onImageChange }) {
                         ref={videoRef} 
                         autoPlay 
                         playsInline 
+                        muted
                         style={{ width: '100%', height: '100%', flex: 1, objectFit: 'cover' }}
                     />
                     <canvas ref={canvasRef} style={{ display: 'none' }} />
